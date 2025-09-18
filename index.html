@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kartu Ucapan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            background-image: url('https://picsum.photos/1920/1080/?random');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .background-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+
+        .card-container {
+            position: relative;
+            z-index: 10;
+        }
+
+        .card {
+            transform: translateY(100vh);
+            transition: transform 1s ease-out;
+            opacity: 0;
+            max-width: 90%; /* Menyesuaikan lebar maksimum untuk layar yang lebih kecil */
+            width: 450px; /* Menentukan lebar tetap untuk desktop */
+        }
+
+        .card.active {
+            transform: translateY(0);
+            animation: bounce-in 1s ease-out forwards;
+        }
+
+        .button-animation {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        @keyframes bounce-in {
+            0% { transform: scale(0.9); opacity: 0; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .fireworks-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 5;
+        }
+
+        .firework {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            transform: scale(0);
+            opacity: 0;
+            animation: explode 1s forwards;
+        }
+        
+        @keyframes explode {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(1); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen text-white relative">
+
+    <!-- Kontainer Kembang Api -->
+    <div id="fireworks-container" class="fireworks-container"></div>
+
+    <!-- Latar Belakang -->
+    <div class="background-overlay"></div>
+    
+    <!-- Kotak tengah -->
+    <div id="card" class="card card-container bg-white bg-opacity-80 p-6 sm:p-8 rounded-2xl shadow-2xl backdrop-blur-sm transition-all duration-500 ease-in-out">
+        <div class="flex flex-col items-center">
+            <p id="main-text" class="text-xl sm:text-2xl font-bold text-gray-800 text-center mb-6">
+                <!-- Teks akan diisi oleh JavaScript -->
+            </p>
+            <button id="main-button" class="px-8 py-3 bg-red-500 text-white font-semibold rounded-full shadow-lg hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50 transition-all duration-300">
+                Ucapan
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const card = document.getElementById('card');
+            const mainText = document.getElementById('main-text');
+            const mainButton = document.getElementById('main-button');
+            const fireworksContainer = document.getElementById('fireworks-container');
+            const placeholderImageUrl = 'https://placehold.co/1920x1080/4F6D7A/EAEAEA?text=Pemandangan';
+            const backgroundImage = new Image();
+
+            // Set background image
+            backgroundImage.src = 'https://picsum.photos/1920/1080/?random';
+            backgroundImage.onload = () => {
+                document.body.style.backgroundImage = `url('${backgroundImage.src}')`;
+            };
+            // Fallback for image loading error
+            backgroundImage.onerror = () => {
+                document.body.style.backgroundImage = `url('${placeholderImageUrl}')`;
+            };
+
+            const messages = [
+                { text: 'Happy Birthday' },
+                { 
+                    text: '🎉 Happy birthday! Semoga semua mimpimu tercapai... kecuali mimpi punya perut six-pack, karena jelas kita sama-sama tahu yang ada malah six-bakso. 🎉'
+                }
+            ];
+
+            let currentMessageIndex = 0;
+
+            function updateCard(text, buttonText = 'Ucapan') {
+                mainText.innerHTML = text.replace(/\n/g, '<br>');
+                mainButton.textContent = buttonText;
+                mainButton.classList.remove('button-animation');
+                if (text === messages[0].text) {
+                     mainButton.classList.add('button-animation');
+                }
+            }
+
+            function createFirework(x, y) {
+                const firework = document.createElement('div');
+                firework.className = 'firework';
+                firework.style.left = `${x}px`;
+                firework.style.top = `${y}px`;
+                firework.style.width = firework.style.height = `${Math.random() * 50 + 20}px`;
+                firework.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                fireworksContainer.appendChild(firework);
+                
+                setTimeout(() => {
+                    firework.remove();
+                }, 1000); // Hapus setelah animasi selesai
+            }
+
+            function createRandomFirework() {
+                // Membuat 5 kembang api sekaligus
+                for (let i = 0; i < 5; i++) {
+                    const x = Math.random() * window.innerWidth;
+                    const y = Math.random() * window.innerHeight;
+                    createFirework(x, y);
+                }
+            }
+
+            // Kembang api akan muncul terus-menerus dengan interval yang lebih cepat
+            setInterval(createRandomFirework, 100);
+
+            // Animasi kotak meluncur ke atas
+            setTimeout(() => {
+                card.classList.add('active');
+                updateCard(messages[0].text);
+            }, 500); // Penundaan 500ms agar lebih halus
+
+            // Event listener untuk tombol Ucapan
+            mainButton.addEventListener('click', () => {
+                if (currentMessageIndex === messages.length - 1) {
+                    currentMessageIndex = 0;
+                    updateCard(messages[currentMessageIndex].text, 'Ucapan');
+                } else {
+                    currentMessageIndex++;
+                    updateCard(messages[currentMessageIndex].text, 'Selesai');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
